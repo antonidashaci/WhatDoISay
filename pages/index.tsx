@@ -30,9 +30,15 @@ export default function Landing() {
   const brandName = locale === "tr" ? "NeDiyim" : "WhatDoISay";
 
   const features = [
-    { icon: "💬", title: l.everyPlatform, desc: l.everyPlatformD },
-    { icon: "⚡", title: l.threeVibes, desc: l.threeVibesD },
+    { icon: "⚡", title: l.everyPlatform, desc: l.everyPlatformD },
+    { icon: "💬", title: l.threeVibes, desc: l.threeVibesD },
     { icon: "🔒", title: l.privacyTitle, desc: l.privacyD },
+  ];
+
+  const compareRows = [
+    { chatbot: l.compareRow1Chatbot, us: l.compareRow1Us },
+    { chatbot: l.compareRow2Chatbot, us: l.compareRow2Us },
+    { chatbot: l.compareRow3Chatbot, us: l.compareRow3Us },
   ];
 
   return (
@@ -96,6 +102,27 @@ export default function Landing() {
               </div>
             ))}
           </div>
+
+          {/* Why not ChatGPT comparison */}
+          <section className="compare">
+            <h2 className="compare-title">{l.compareTitle}</h2>
+            <p className="compare-sub">{l.compareSub}</p>
+            <div className="compare-grid">
+              <div className="compare-head compare-head-chatbot">{l.compareChatbotLabel}</div>
+              <div className="compare-head compare-head-us">{SPARKLES} {l.compareUsLabel}</div>
+              {compareRows.map((row, i) => (
+                <div className="compare-row" key={i}>
+                  <div className="compare-cell compare-cell-chatbot">
+                    <span className="compare-x">✕</span> {row.chatbot}
+                  </div>
+                  <div className="compare-cell compare-cell-us">
+                    <span className="compare-check">✓</span> {row.us}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <Link href="/app" className="hero-cta compare-cta">{l.ctaStart}</Link>
+          </section>
         </main>
 
         {/* Footer */}

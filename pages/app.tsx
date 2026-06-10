@@ -2,7 +2,9 @@ import Head from "next/head";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PickerChips } from "@/components/PickerChips";
+import { ProPaywall } from "@/components/ProPaywall";
 import { copyTextAndOpenApp, resolveCopyOpenPlatform } from "@/lib/platform-links";
+import { checkQuota, consumeQuota, getQuota, type QuotaBlockReason } from "@/lib/quota";
 import { replyLabelsForRelationship } from "@/lib/relationship-tones";
 import { SHARE_IMAGE_KEY, SHARE_TEXT_KEY } from "@/lib/share-payload";
 import { getStrings } from "@/lib/ui-strings";
@@ -33,6 +35,7 @@ interface Prefs {
   replyLang: ReplyLang;
   legalMode: boolean;
   analysisMode: AnalysisMode;
+  autoAnalyze: boolean;
 }
 
 export default function AppPage() {
@@ -48,7 +51,12 @@ export default function AppPage() {
   const [analysisMode, setAnalysisMode] = useState<AnalysisMode>("quick");
   const [showReplies, setShowReplies] = useState(true);
   const [showPaste, setShowPaste] = useState(false);
+  const [showTune, setShowTune] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [autoAnalyze, setAutoAnalyze] = useState(true);
+  const [quotaLeft, setQuotaLeft] = useState<number | null>(null);
+  const [isPro, setIsPro] = useState(false);
+  const [paywallReason, setPaywallReason] = useState<QuotaBlockReason | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [shareBanner, setShareBanner] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -62,7 +70,14 @@ export default function AppPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const prefsLoaded = useRef(false);
+  const autoTriggered = useRef(false);
   const t = getStrings(locale);
+
+  const refreshQuota = useCallback(() => {
+    const q = getQuota();
+    setIsPro(q.isPro);
+    setQuotaLeft(q.isPro ? null : q.remaining);
+  }, []);
 
   // ── Load locale, prefs, favorites on mount ──
   useEffect(() => {
@@ -82,7 +97,9 @@ export default function AppPage() {
         if (prefs.analysisMode === "detailed" || prefs.analysisMode === "quick") {
           setAnalysisMode(prefs.analysisMode);
         }
+        if (typeof prefs.autoAnalyze === "boolean") setAutoAnalyze(prefs.autoAnalyze);
       }
+      refreshQuota();
       const f = window.localStorage.getItem(FAVS_KEY);
       if (f) setFavorites(JSON.parse(f) as ReplyVariant[]);
 
@@ -115,14 +132,14 @@ export default function AppPage() {
       } catch { /* sessionStorage unavailable */ }
     } catch { /* ignore corrupt storage */ }
     prefsLoaded.current = true;
-  }, []);
+  }, [refreshQuota]);
 
   // ── Persist prefs ──
   useEffect(() => {
     if (!prefsLoaded.current) return;
-    const prefs: Prefs = { relationship, length, emoji, replyLang, legalMode, analysisMode };
+    const prefs: Prefs = { relationship, length, emoji, replyLang, legalMode, analysisMode, autoAnalyze };
     window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  }, [relationship, length, emoji, replyLang, legalMode, analysisMode]);
+  }, [relationship, length, emoji, replyLang, legalMode, analysisMode, autoAnalyze]);
 
   // ── Persist favorites ──
   useEffect(() => {
@@ -158,8 +175,35 @@ export default function AppPage() {
 
   const canSubmit = !loading && (text.trim().length > 0 || image !== null);
 
+  // Auto-analyze when screenshot is ready (10-second flow)
+  useEffect(() => {
+    if (!prefsLoaded.current || !autoAnalyze || loading || result) return;
+    if (!(image || text.trim()) || autoTriggered.current) return;
+    autoTriggered.current = true;
+    const timer = window.setTimeout(() => { runAnalyze(); }, 450);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [image, text, autoAnalyze]);
+
+  useEffect(() => {
+    if (!image && !text.trim()) autoTriggered.current = false;
+  }, [image, text]);
+
   const runAnalyze = async (refine?: string) => {
     setError(null);
+    if (!refine) {
+      const block = checkQuota(analysisMode);
+      if (block) {
+        setPaywallReason(block);
+        return;
+      }
+    } else {
+      const block = checkQuota("quick");
+      if (block) {
+        setPaywallReason(block);
+        return;
+      }
+    }
     if (refine) setRefining(true);
     else { setResult(null); setLoading(true); }
     try {
@@ -189,6 +233,8 @@ export default function AppPage() {
       setResult(data.result);
       setIsMock(Boolean(data.mock));
       setShowReplies(analysisMode === "quick" || !data.result.detailed_explanation);
+      consumeQuota(refine ? "quick" : analysisMode);
+      refreshQuota();
       // prefill chips from detected context (don't override explicit user choice)
       const det = data.result.detected;
       if (det?.relationship && RELATIONSHIPS.some((r) => r.id === det.relationship) && !relationship) {
@@ -278,6 +324,7 @@ export default function AppPage() {
     setNote("");
     setError(null);
     setShowReplies(true);
+    autoTriggered.current = false;
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -355,9 +402,21 @@ export default function AppPage() {
               <div className="brand-icon">{SPARKLES}</div>
               {brandName}
             </Link>
-            <div className="locale-toggle">
-              <button className={locale === "en" ? "active" : ""} onClick={() => switchLocale("en")}>🇬🇧 EN</button>
-              <button className={locale === "tr" ? "active" : ""} onClick={() => switchLocale("tr")}>🇹🇷 TR</button>
+            <div className="topbar-actions">
+              {!isPro && quotaLeft !== null && (
+                <Link href="/pro" className="quota-badge">
+                  {t.quotaRemaining.replace("{n}", String(quotaLeft))}
+                </Link>
+              )}
+              {isPro ? (
+                <Link href="/pro" className="quota-badge pro">{t.quotaProBadge}</Link>
+              ) : (
+                <Link href="/pro" className="pro-pill">Pro</Link>
+              )}
+              <div className="locale-toggle">
+                <button className={locale === "en" ? "active" : ""} onClick={() => switchLocale("en")}>🇬🇧 EN</button>
+                <button className={locale === "tr" ? "active" : ""} onClick={() => switchLocale("tr")}>🇹🇷 TR</button>
+              </div>
             </div>
           </div>
 
@@ -451,7 +510,16 @@ export default function AppPage() {
                 </div>
               )}
 
-              <div className="picker-card" style={{ marginTop: 12 }}>
+              {autoAnalyze && (image || text.trim()) && !loading && !result && (
+                <p className="auto-flow-hint">{t.autoFlowHint}</p>
+              )}
+
+              <button type="button" className="tune-toggle" onClick={() => setShowTune((v) => !v)}>
+                {showTune ? t.tuneToggleHide : t.tuneToggleShow}
+              </button>
+
+              {showTune && (
+              <div className="picker-card tune-panel">
                 <PickerChips
                   label={t.analysisModeQ}
                   options={analysisModeOptions}
@@ -480,18 +548,6 @@ export default function AppPage() {
                   </div>
                 </div>
 
-                <label className={`legal-mode-toggle ${legalMode ? "active" : ""}`}>
-                  <input
-                    type="checkbox"
-                    checked={legalMode}
-                    onChange={(e) => setLegalMode(e.target.checked)}
-                  />
-                  <span className="legal-mode-copy">
-                    <span className="legal-mode-label">⚖️ {t.legalModeLabel}</span>
-                    <span className="legal-mode-hint">{t.legalModeHint}</span>
-                  </span>
-                </label>
-
                 <button type="button" className="advanced-toggle" onClick={() => setShowAdvanced((v) => !v)}>
                   {showAdvanced ? t.advancedToggleHide : t.advancedToggle}
                   <span>{showAdvanced ? "▲" : "▼"}</span>
@@ -499,6 +555,17 @@ export default function AppPage() {
 
                 {showAdvanced && (
                   <>
+                    <label className={`legal-mode-toggle ${legalMode ? "active" : ""}`}>
+                      <input
+                        type="checkbox"
+                        checked={legalMode}
+                        onChange={(e) => setLegalMode(e.target.checked)}
+                      />
+                      <span className="legal-mode-copy">
+                        <span className="legal-mode-label">⚖️ {t.legalModeLabel}</span>
+                        <span className="legal-mode-hint">{t.legalModeHint}</span>
+                      </span>
+                    </label>
                     <PickerChips label={t.lengthQ} options={lengthOptions} value={length} onChange={(id) => setLength(id as LengthId)} />
                     <PickerChips label={t.emojiQ} options={emojiOptions} value={emoji ? "on" : "off"} onChange={(id) => setEmoji(id === "on")} />
                     <PickerChips label={t.replyLangQ} options={replyLangOptions} value={replyLang} onChange={(id) => setReplyLang(id as ReplyLang)} />
@@ -515,12 +582,22 @@ export default function AppPage() {
                         onChange={(e) => setNote(e.target.value)}
                       />
                     </div>
+                    <label className="auto-analyze-toggle">
+                      <input
+                        type="checkbox"
+                        checked={autoAnalyze}
+                        onChange={(e) => setAutoAnalyze(e.target.checked)}
+                      />
+                      <span>{t.autoFlowHint}</span>
+                    </label>
                   </>
                 )}
               </div>
+              )}
 
+              {!autoAnalyze && (
               <div className="btn-row">
-                <button className="generate-btn" disabled={!canSubmit} onClick={() => runAnalyze()}>
+                <button className="generate-btn" disabled={!canSubmit || loading} onClick={() => runAnalyze()}>
                   {loading ? (
                     <><span className="spinner" /> {analysisMode === "detailed" ? t.generatingDetailed : t.generating}</>
                   ) : (
@@ -528,7 +605,8 @@ export default function AppPage() {
                   )}
                 </button>
               </div>
-              <p className="shortcut-hint">{t.shortcutHint}</p>
+              )}
+              {!autoAnalyze && <p className="shortcut-hint">{t.shortcutHint}</p>}
 
               {/* Favorites panel (collapsible) */}
               {favorites.length > 0 && (
@@ -552,6 +630,22 @@ export default function AppPage() {
                 </div>
               )}
             </>
+          )}
+
+          {!result && autoAnalyze && canSubmit && !loading && (
+            <div className="generate-sticky">
+              <button className="generate-btn" onClick={() => runAnalyze()}>
+                {SPARKLES} {analysisMode === "detailed" ? t.generateBtnDetailed : t.generateBtn}
+              </button>
+            </div>
+          )}
+
+          {paywallReason && (
+            <ProPaywall
+              locale={locale}
+              reason={paywallReason}
+              onClose={() => setPaywallReason(null)}
+            />
           )}
 
           {error && <div className="error-box">{error}</div>}

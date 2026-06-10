@@ -95,11 +95,17 @@ export interface UiStrings {
   noFavorites: string;
   saveFav: string;
   remove: string;
+  // speed flow
+  tuneToggleShow: string;
+  tuneToggleHide: string;
+  autoFlowHint: string;
+  quotaRemaining: string;
+  quotaProBadge: string;
 }
 
 const EN: UiStrings = {
   brand: "WhatDoISay",
-  tagline: "Screenshot the message. Pick who sent it. Get 3 replies in seconds.",
+  tagline: "Screenshot → 3 send-ready replies in ~10 seconds. No prompt to write.",
   privacyBanner: "🔒 Your message is processed once to generate a reply and is never stored on our servers.",
   uploadHeroTitle: "Screenshot the conversation",
   uploadHeroSub: "Fastest way — no copy-paste. Works with WhatsApp, Instagram, email, official letters.",
@@ -186,11 +192,16 @@ const EN: UiStrings = {
   noFavorites: "No saved replies yet. Tap the heart on a reply to save it.",
   saveFav: "Save",
   remove: "Remove",
+  tuneToggleShow: "Fine-tune (optional) ▼",
+  tuneToggleHide: "Hide fine-tune ▲",
+  autoFlowHint: "Screenshot uploads start analysis automatically.",
+  quotaRemaining: "{n} free replies left today",
+  quotaProBadge: "Pro ✨",
 };
 
 const TR: UiStrings = {
   brand: "NeDiyim",
-  tagline: "Ekran görüntüsünü yükle. Kim gönderdiğini seç. 3 cevap saniyeler içinde hazır.",
+  tagline: "Ekran görüntüsü → ~10 saniyede 3 göndermeye hazır cevap. Komut yazmak yok.",
   privacyBanner: "🔒 Mesajın sadece cevap üretmek için işlenir, sunucularımızda kaydedilmez.",
   uploadHeroTitle: "Konuşmanın ekran görüntüsünü yükle",
   uploadHeroSub: "En hızlı yol — kopyala-yapıştır yok. WhatsApp, Instagram, e-posta, resmi yazılar.",
@@ -277,6 +288,11 @@ const TR: UiStrings = {
   noFavorites: "Henüz kayıtlı cevap yok. Bir cevaptaki kalbe dokunarak kaydet.",
   saveFav: "Kaydet",
   remove: "Sil",
+  tuneToggleShow: "İnce ayar (opsiyonel) ▼",
+  tuneToggleHide: "İnce ayarı gizle ▲",
+  autoFlowHint: "Ekran görüntüsü yüklenince analiz otomatik başlar.",
+  quotaRemaining: "Bugün {n} ücretsiz cevap kaldı",
+  quotaProBadge: "Pro ✨",
 };
 
 export function getStrings(locale: Locale): UiStrings {
@@ -300,46 +316,170 @@ export interface LandingStrings {
   footerRights: string;
   privacyLink: string;
   termsLink: string;
+  // "why not just ChatGPT" comparison
+  compareTitle: string;
+  compareSub: string;
+  compareChatbotLabel: string;
+  compareUsLabel: string;
+  compareRow1Chatbot: string;
+  compareRow1Us: string;
+  compareRow2Chatbot: string;
+  compareRow2Us: string;
+  compareRow3Chatbot: string;
+  compareRow3Us: string;
 }
 
 const LANDING_EN: LandingStrings = {
-  aiBadge: "AI-powered reply assistant",
+  aiBadge: "For the \"what do I even say?\" moment",
   heroTitle: "What should",
   heroAccent: "I reply",
   heroEnd: "?",
-  heroSub: "Screenshot the chat. Pick who sent it. 3 tailored replies in 10 seconds — no copy-paste marathon.",
+  heroSub: "Screenshot the message — that's it. No prompt to write. In 10 seconds you get what it really means and 3 send-ready replies.",
   ctaStart: "Start Free →",
   freeDaily: "5 free replies/day • No card needed",
-  everyPlatform: "Every Platform",
-  everyPlatformD: "WhatsApp, Email, IG DM, SMS, Tinder — all covered.",
-  threeVibes: "3 Tailored Styles",
-  threeVibesD: "Crush gets flirty. Boss gets professional. Replies match the relationship — not one-size-fits-all.",
-  privacyTitle: "100% Private",
+  everyPlatform: "No prompt needed",
+  everyPlatformD: "Screenshot → 3 replies. No \"explain this and give me options\" typing — every single time.",
+  threeVibes: "Send-ready, not a wall of text",
+  threeVibesD: "3 labeled replies, right length for the channel. Crush gets flirty, boss gets professional — tap, copy, send.",
+  privacyTitle: "Yours only",
   privacyD: "Processed once, never stored. Your boss's email and your DMs stay yours.",
   footerRights: "All rights reserved.",
   privacyLink: "Privacy",
   termsLink: "Terms",
+  compareTitle: "Why not just paste it into ChatGPT?",
+  compareSub: "You can. But every message becomes a chore.",
+  compareChatbotLabel: "Generic chatbot",
+  compareUsLabel: "WhatDoISay",
+  compareRow1Chatbot: "Write a full prompt every time",
+  compareRow1Us: "Screenshot → done. Zero prompting.",
+  compareRow2Chatbot: "One long answer to read and trim",
+  compareRow2Us: "3 labeled, send-ready replies",
+  compareRow3Chatbot: "You re-explain the tone each time",
+  compareRow3Us: "Tone auto-matches who sent it",
 };
 
 const LANDING_TR: LandingStrings = {
-  aiBadge: "Yapay zeka destekli cevap asistanı",
+  aiBadge: "\"Buna ne yazsam?\" anı için",
   heroTitle: "Buna ne",
   heroAccent: "cevap versem",
   heroEnd: "ki?",
-  heroSub: "Sohbetin ekran görüntüsünü yükle. Kim gönderdiğini seç. 10 saniyede 3 cevap — kopyala-yapıştır derdi yok.",
+  heroSub: "Mesajın ekran görüntüsünü at — hepsi bu. Komut yazmak yok. 10 saniyede asıl ne demek istediğini ve göndermeye hazır 3 cevabı al.",
   ctaStart: "Ücretsiz Başla →",
   freeDaily: "Günde 5 ücretsiz cevap • Kart gerekmez",
-  everyPlatform: "Her Platform",
-  everyPlatformD: "WhatsApp, Email, Insta DM, SMS, Tinder — hepsi destekli.",
-  threeVibes: "3 Kişiye Özel Tarz",
-  threeVibesD: "Crush'a flörtöz, patrona profesyonel. İlişkiye göre değişen cevaplar — herkese aynı değil.",
-  privacyTitle: "%100 Gizli",
+  everyPlatform: "Komut yazmak yok",
+  everyPlatformD: "Ekran görüntüsü → 3 cevap. Her seferinde \"şunu açıkla, seçenek ver\" yazmana gerek yok.",
+  threeVibes: "Göndermeye hazır, metin yığını değil",
+  threeVibesD: "Etiketli 3 cevap, kanala uygun uzunlukta. Crush'a flörtöz, patrona profesyonel — dokun, kopyala, gönder.",
+  privacyTitle: "Sadece senin",
   privacyD: "Bir kez işlenir, kaydedilmez. Patronun maili de DM'in de sadece senin.",
   footerRights: "Tüm hakları saklıdır.",
   privacyLink: "Gizlilik",
   termsLink: "Şartlar",
+  compareTitle: "Neden ChatGPT'ye yapıştırmak yerine?",
+  compareSub: "Yapabilirsin. Ama her mesaj bir angaryaya dönüşür.",
+  compareChatbotLabel: "Sıradan sohbet botu",
+  compareUsLabel: "NeDiyim",
+  compareRow1Chatbot: "Her seferinde uzun komut yaz",
+  compareRow1Us: "Ekran görüntüsü → bitti. Komut yok.",
+  compareRow2Chatbot: "Okuyup kırpacağın tek blok metin",
+  compareRow2Us: "Etiketli, göndermeye hazır 3 cevap",
+  compareRow3Chatbot: "Tonu her defasında baştan anlat",
+  compareRow3Us: "Ton, gönderene göre otomatik",
 };
 
 export function getLanding(locale: Locale): LandingStrings {
   return locale === "tr" ? LANDING_TR : LANDING_EN;
+}
+
+export type ProBlockReason = "daily" | "detailed";
+
+export interface ProStrings {
+  pageTitle: string;
+  pageSub: string;
+  freeLabel: string;
+  proLabel: string;
+  weekly: string;
+  monthly: string;
+  yearly: string;
+  perWeek: string;
+  perMonth: string;
+  perYear: string;
+  comingSoon: string;
+  whyProTitle: string;
+  whyProItems: string[];
+  paywallTitleDaily: string;
+  paywallTitleDetailed: string;
+  paywallSub: string;
+  paywallBenefits: string[];
+  paywallCta: string;
+  paywallNote: string;
+  backToApp: string;
+}
+
+const PRO_EN: ProStrings = {
+  pageTitle: "Go Pro",
+  pageSub: "For people who hit \"what do I say?\" more than once a day.",
+  freeLabel: "Free",
+  proLabel: "Pro",
+  weekly: "Weekly",
+  monthly: "Monthly",
+  yearly: "Yearly",
+  perWeek: "/ week",
+  perMonth: "/ month",
+  perYear: "/ year",
+  comingSoon: "Payments coming soon — Play Store & web",
+  whyProTitle: "Why Pro is worth it",
+  whyProItems: [
+    "Unlimited panic moments — no daily cap",
+    "Unlimited \"explain in detail\" before you reply",
+    "Same zero-prompt, send-ready flow you already love",
+    "Not paying for smarter AI — paying to skip the prompt every time",
+  ],
+  paywallTitleDaily: "Daily limit reached",
+  paywallTitleDetailed: "Detailed explain limit reached",
+  paywallSub: "Free tier covers 5 replies/day. Pro removes the cap for high-stress weeks.",
+  paywallBenefits: [
+    "Unlimited analyses",
+    "Unlimited detailed explain",
+    "Unlimited regenerate & refine",
+  ],
+  paywallCta: "See Pro plans →",
+  paywallNote: "Payments not live yet — preview pricing on the Pro page.",
+  backToApp: "← Back to app",
+};
+
+const PRO_TR: ProStrings = {
+  pageTitle: "Pro'ya geç",
+  pageSub: "Günde birden fazla \"buna ne yazsam?\" anı yaşayanlar için.",
+  freeLabel: "Ücretsiz",
+  proLabel: "Pro",
+  weekly: "Haftalık",
+  monthly: "Aylık",
+  yearly: "Yıllık",
+  perWeek: "/ hafta",
+  perMonth: "/ ay",
+  perYear: "/ yıl",
+  comingSoon: "Ödeme yakında — Play Store ve web",
+  whyProTitle: "Pro neden değer?",
+  whyProItems: [
+    "Sınırsız panik anı — günlük limit yok",
+    "Cevap vermeden önce sınırsız detaylı açıklama",
+    "Aynı komutsuz, göndermeye hazır akış",
+    "Daha akıllı AI için değil — her seferinde komut yazmamak için",
+  ],
+  paywallTitleDaily: "Günlük limit doldu",
+  paywallTitleDetailed: "Detaylı açıklama limiti doldu",
+  paywallSub: "Ücretsiz planda günde 5 cevap var. Pro, yoğun haftalarda limiti kaldırır.",
+  paywallBenefits: [
+    "Sınırsız analiz",
+    "Sınırsız detaylı açıklama",
+    "Sınırsız yeniden üret & ayarla",
+  ],
+  paywallCta: "Pro planları gör →",
+  paywallNote: "Ödeme henüz aktif değil — Pro sayfasında fiyat önizlemesi.",
+  backToApp: "← Uygulamaya dön",
+};
+
+export function getProStrings(locale: Locale): ProStrings {
+  return locale === "tr" ? PRO_TR : PRO_EN;
 }
