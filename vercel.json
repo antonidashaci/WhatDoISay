@@ -1,0 +1,11 @@
+{
+  "framework": "nextjs",
+  "functions": {
+    "pages/api/analyze.ts": {
+      "maxDuration": 60
+    },
+    "pages/api/share-target.ts": {
+      "maxDuration": 30
+    }
+  }
+}
